@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f172a">
+<title>Nearest Toilet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+ background:radial-gradient(circle at 20% 0%,#1e293b 0,#0f172a 55%,#020617 100%);color:#e2e8f0;
+ display:flex;justify-content:center;padding:24px 16px}
+.wrap{max-width:460px;width:100%}
+h1{margin:4px 0 2px;font-size:1.5rem;font-weight:650;text-align:center}
+.sub{color:#94a3b8;font-size:.95rem;text-align:center;margin:0 0 20px}
+.card{background:rgba(30,41,59,.72);border:1px solid rgba(148,163,184,.18);border-radius:20px;
+ padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.4);margin-bottom:14px}
+.big .dist{font-size:2.4rem;font-weight:700;line-height:1}
+.big .walk{color:#94a3b8;margin-top:4px}
+.name{font-weight:600;font-size:1.1rem;margin-top:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:.78rem;padding:4px 9px;border-radius:999px;background:#334155;color:#cbd5e1}
+.tag.good{background:rgba(34,197,94,.16);color:#86efac}
+.tag.warn{background:rgba(234,179,8,.16);color:#fde047}
+.btn{display:block;text-align:center;text-decoration:none;background:#2563eb;color:#fff;border:0;
+ border-radius:14px;padding:14px;font-size:1.05rem;font-weight:600;margin-top:16px;cursor:pointer;width:100%}
+.btn.alt{background:#334155;border:1px solid #475569;font-size:.95rem;padding:11px;font-weight:500}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.mapcard{flex:1;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;
+ background:#fff;color:#1f2937;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);min-width:0}
+.mapcard:active{transform:scale(.98)}
+.mapcard .mi{width:30px;height:30px;flex:none}
+.mapcard span{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.mapcard b{font-size:.92rem;font-weight:600;white-space:nowrap}
+.mapcard small{font-size:.72rem;color:#6b7280;white-space:nowrap}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;
+ border-top:1px solid rgba(148,163,184,.14)}
+.item:first-child{border-top:0}
+.item .l{min-width:0}.item .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m{color:#94a3b8;font-size:.82rem;margin-top:2px}
+.item a{flex:none;color:#93c5fd;text-decoration:none;font-size:.9rem;padding:8px 12px;border:1px solid #334155;border-radius:10px}
+.muted{color:#94a3b8;font-size:.9rem;text-align:center;line-height:1.5}
+.spin{width:34px;height:34px;border:3px solid #334155;border-top-color:#3b82f6;border-radius:50%;
+ animation:s 1s linear infinite;margin:10px auto 14px}@keyframes s{to{transform:rotate(360deg)}}
+input{width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:12px;
+ padding:12px 14px;font-size:1rem;outline:none;margin-top:12px}
+input:focus{border-color:#3b82f6}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin:0 0 4px;font-weight:600}
+.foot{color:#64748b;font-size:.75rem;text-align:center;margin-top:18px;line-height:1.5}
+.foot a{color:#64748b}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:7px 12px;
+ font-size:.85rem;cursor:pointer}
+.chip.on{background:#2563eb;border-color:#3b82f6;color:#fff}
+.arrow{font-size:1.6rem;color:#60a5fa;vertical-align:4px}
+.badge{display:inline-block;margin-top:8px;font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:999px}
+.badge.st-open{background:rgba(34,197,94,.16);color:#86efac}
+.badge.st-soon{background:rgba(234,179,8,.16);color:#fde047}
+.badge.st-closed{background:rgba(239,68,68,.16);color:#fca5a5}
+.item .m.st-open{color:#86efac}.item .m.st-soon{color:#fde047}.item .m.st-closed{color:#fca5a5}
+.share{background:none;border:0;color:#93c5fd;font-size:.88rem;margin-top:12px;cursor:pointer;padding:4px 0}
+.map{position:relative;overflow:hidden;border-radius:14px;margin-top:14px;background:#cbd5e1}
+.map img{position:absolute;width:256px;height:256px;max-width:none;user-select:none;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:2px solid #fff;
+ background:#475569;color:#fff;font-size:.75rem;font-weight:700;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.pin.on{background:#16a34a;width:30px;height:30px;font-size:.85rem;z-index:2}
+.pin.shut{background:#94a3b8;opacity:.8}
+.me{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#2563eb;border:3px solid #fff;
+ box-shadow:0 0 0 6px rgba(37,99,235,.25);z-index:3}
+.attr{position:absolute;right:4px;bottom:3px;font-size:.6rem;color:#334155;background:rgba(255,255,255,.7);padding:1px 4px;border-radius:4px}
+.item{cursor:pointer}
+.item .num{flex:none;width:24px;height:24px;border-radius:50%;background:#334155;color:#fff;font-size:.75rem;font-weight:700;
+ display:flex;align-items:center;justify-content:center}
+.item .num.shut{opacity:.5}
+.item .l{flex:1}
+.chips.wrapc{flex-wrap:wrap;overflow:visible}
+.note{background:rgba(234,179,8,.14);border:1px solid rgba(234,179,8,.35);color:#fde68a;border-radius:14px;
+ padding:10px 14px;font-size:.88rem;margin-bottom:12px;text-align:center}
+.warnline{margin-top:10px;color:#fca5a5;font-size:.88rem;font-weight:500}
+.actions{display:flex;gap:18px}
+.report{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;font-size:.8rem;color:#94a3b8}
+.report span{width:100%}
+.report button{background:none;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:5px 10px;font-size:.78rem;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#0f172a;color:#e2e8f0;
+ border:1px solid #334155;padding:10px 16px;border-radius:12px;font-size:.9rem;transition:.25s;z-index:9;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.walk.card{text-align:center}
+.compass{width:220px;height:220px;margin:18px auto 8px;border-radius:50%;
+ background:radial-gradient(circle,#1e293b 0,#0f172a 70%);border:2px solid #334155;display:flex;align-items:center;justify-content:center}
+.needle{width:150px;height:150px;transition:transform .3s ease-out}
+.needle svg{width:100%;height:100%}
+.walk.card .dist{font-size:2.6rem;font-weight:700}
+#install{margin-top:14px;color:#94a3b8;font-size:.85rem;text-align:center;line-height:1.5}
+#install a{color:#64748b;margin-left:6px}
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toilet">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<div class="wrap">
+  <h1>🚻 Nearest Toilet</h1>
+  <p class="sub" id="sub">Finding public toilets near you</p>
+  <div id="main"></div>
+  <div id="install"></div>
+  <div class="foot">Toilet data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.
+  Your location is only used to find toilets near you. It's never saved or logged.</div>
+</div>
+<script>
+const main = document.getElementById('main'), sub = document.getElementById('sub');
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function show(html){ main.innerHTML = html; }
+function loading(msg){ show(`<div class="card"><div class="spin"></div><p class="muted">${esc(msg)}</p></div>`); }
+
+function askManual(msg){
+  sub.textContent = 'Where are you?';
+  show(`<div class="card"><p class="muted">${esc(msg)}</p>
+    <form id="f"><input id="q" placeholder="Shop, street, town or postcode" autocomplete="off" required>
+    <button class="btn" type="submit">Search</button></form>
+    <button class="btn alt" onclick="locate()">Try my location again</button>${shortcutsHTML()}</div>`);
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const q = tidy(document.getElementById('q').value); if (!q) return;
+    loading('Looking up ' + q + '…');
+    try {
+      const places = await geocode(q);
+      if (!places.length) return askManual("Couldn't find “" + q + "”. Try adding the town, or use the postcode.");
+      if (places.length === 1){
+        rememberPlace(places[0].label, places[0].lat, places[0].lon);
+        return search(places[0].lat, places[0].lon, places[0].label);
+      }
+      pick(places);
+    } catch { askManual("Couldn't search right now, check your signal and try again."); }
+  };
+}
+
+// ---- address / postcode tidying ----
+const UK_PC = /^([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})$/i;
+const EIRCODE = /^([AC-FHKNPRTV-Y]\d{2}|D6W)\s*([0-9AC-FHKNPRTV-Y]{4})$/i;
+function tidy(raw){
+  let q = raw.replace(/\s+/g, ' ').trim();
+  const c = q.replace(/\s+/g, '');
+  let m;
+  if ((m = c.match(UK_PC))) return (m[1] + ' ' + m[2]).toUpperCase();     // SW1A1AA -> SW1A 1AA
+  if ((m = c.match(EIRCODE))) return (m[1] + ' ' + m[2]).toUpperCase();   // D02X285 -> D02 X285
+  // shop + place in plain English: "Card Factory in Bow Street" -> "Card Factory, Bow Street"
+  q = q.replace(/\s+(?:in|on|at|near|by|beside|next to|opposite)\s+(?=\S)/gi, ', ').replace(/\s*,\s*/g, ', ');
+  // a postcode at the end of an address: "1 High St, Anytown SW1A1AA"
+  return q.replace(/\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})$/i, (_, a, b) => (a + ' ' + b).toUpperCase());
+}
+
+function shortLabel(p){
+  const a = p.address || {};
+  const road = a.road ? (a.house_number ? a.house_number + ' ' : '') + a.road : (a.neighbourhood || a.suburb || '');
+  const town = a.city || a.town || a.village || a.hamlet || a.county || '';
+  const shop = p.name && p.name !== a.road ? p.name : '';   // e.g. "Card Factory"
+  return [shop, road, town].filter(Boolean).join(', ') || p.display_name.split(',').slice(0, 2).join(',');
+}
+
+async function nominatim(q, countries){
+  // If we already know roughly where the person is, prefer matches near them (doesn't exclude others).
+  const h = STATE.here, vb = h ? `&viewbox=${h.lon-0.3},${h.lat+0.2},${h.lon+0.3},${h.lat-0.2}` : '';
+  const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6'
+    + (countries ? '&countrycodes=' + countries : '') + vb + '&q=' + encodeURIComponent(q);
+  const r = await fetch(u, {headers: {'Accept-Language': 'en-GB'}});
+  return (await r.json()).map(p => ({lat: +p.lat, lon: +p.lon, label: shortLabel(p)}));
+}
+
+async function geocode(q){
+  if (UK_PC.test(q)){
+    // postcodes.io covers every UK postcode, including Northern Ireland (BT)
+    try {
+      const r = await fetch('https://api.postcodes.io/postcodes/' + encodeURIComponent(q.replace(/\s/g, '')));
+      if (r.ok){
+        const p = (await r.json()).result;
+        return [{lat: p.latitude, lon: p.longitude, label: p.postcode + (p.admin_district ? ', ' + p.admin_district : '')}];
+      }
+    } catch {}
+  }
+  // UK and Ireland first, so "89 Causeway Meadows" doesn't land in Japan; then the rest of the world
+  let res = await nominatim(q, 'gb,ie');
+  // "Card Factory, Bow Street" might not be mapped with its street: try the shop name alone near here,
+  // then the place part alone, before giving up on the UK/Ireland
+  const parts = q.split(', ');
+  if (!res.length && parts.length > 1 && STATE.here) res = await nominatim(parts[0], 'gb,ie');
+  if (!res.length && parts.length > 1) res = await nominatim(parts.slice(1).join(', '), 'gb,ie');
+  if (!res.length) res = await nominatim(q, '');
+  // drop near-duplicates (same street returned twice)
+  return res.filter((p, i) => res.findIndex(o => o.label === p.label) === i);
+}
+
+function pick(places){
+  sub.textContent = 'Which one?';
+  show(`<div class="card"><h2>Did you mean</h2>` + places.map((p, i) =>
+    `<div class="item"><div class="l"><div class="n">${esc(p.label)}</div></div>
+     <a href="#" data-i="${i}">Use</a></div>`).join('') +
+    `<button class="btn alt" onclick="askManual('Search for somewhere else:')">Search again</button></div>`);
+  main.querySelectorAll('a[data-i]').forEach(a => a.onclick = ev => {
+    ev.preventDefault(); const p = places[+a.dataset.i]; rememberPlace(p.label, p.lat, p.lon); search(p.lat, p.lon, p.label);
+  });
+}
+
+function locate(){
+  if (!navigator.geolocation || !window.isSecureContext)
+    return askManual("Your browser can't share your location here, so type where you are instead.");
+  loading('Getting your location…');
+  navigator.geolocation.getCurrentPosition(
+    p => search(p.coords.latitude, p.coords.longitude),
+    err => askManual(err.code === 1
+      ? "Location is turned off for this page. Allow it in your browser, or type where you are."
+      : "Couldn't get your location. Type where you are instead."),
+    {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+}
+
+function dist(a, b, c, d){
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(c-a)/2)**2 + Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+// 'mi' in the UK (incl. Northern Ireland), 'km' in the Republic; set by the server per search.
+let UNITS = /^en-US/i.test(navigator.language) ? 'mi' : 'km';
+function fmt(m){
+  if (UNITS === 'mi'){
+    const yd = m * 1.09361, mi = m / 1609.344;
+    if (mi < 0.1) return Math.max(10, Math.round(yd / 10) * 10) + ' yards';
+    return (mi < 10 ? mi.toFixed(1) : Math.round(mi)) + (mi.toFixed(1) === '1.0' ? ' mile' : ' miles');
+  }
+  return m < 1000 ? Math.max(10, Math.round(m/10)*10) + ' m' : (m/1000).toFixed(m < 10000 ? 1 : 0) + ' km';
+}
+const walk = m => { const min = Math.max(1, Math.round(m / 80)); return min < 60 ? `about ${min} min walk` : 'too far to walk'; };
+
+async function overpass(lat, lon, radius){
+  const q = `[out:json][timeout:20];(nwr["amenity"="toilets"](around:${radius},${lat},${lon}););out center tags 60;`;
+  for (const url of OVERPASS){
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const r = await fetch(url, {method:'POST', body:'data=' + encodeURIComponent(q), signal: ctl.signal,
+        headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+      if (r.ok){
+        const j = await r.json();
+        if (Array.isArray(j.elements)) return j.elements;
+      }
+    } catch {} finally { clearTimeout(timer); }
+  }
+  throw new Error('overpass');
+}
+
+const PLACE = {supermarket:'Supermarket', department_store:'Department store', mall:'Shopping centre',
+  garden_centre:'Garden centre', doityourself:'DIY store', library:'Library', community_centre:'Community centre',
+  fuel:'Petrol station', cafe:'Café', restaurant:'Restaurant', fast_food:'Fast food', pub:'Pub'};
+
+function describe(t){
+  const tags = [];
+  if (t._k === 'venue') tags.push(['In ' + (PLACE[t._type] || 'venue').toLowerCase()]);
+  if (t._k === 'likely') tags.push(['Usually has customer toilets · not confirmed','warn']);
+  // shop/cafe places describe their toilets with toilets:* tags
+  if (t._k === 'venue' || t._k === 'likely'){
+    t = Object.assign({}, t, {fee: t['toilets:fee'], wheelchair: t['toilets:wheelchair'],
+      changing_table: t['toilets:changing_table'], unisex: t['toilets:unisex'],
+      access: t['toilets:access'] === 'customers' ? 'customers' : undefined,
+      opening_hours: t.opening_hours});
+  }
+  if (t.fee === 'no') tags.push(['Free','good']); else if (t.fee === 'yes') tags.push([t.charge ? 'Paid · ' + t.charge : 'Paid','warn']);
+  if (t.wheelchair === 'yes') tags.push(['♿ Accessible','good']); else if (t.wheelchair === 'limited') tags.push(['♿ Limited','warn']);
+  if (t.changing_table === 'yes' || t.diaper === 'yes' || (t.diaper && t.diaper !== 'no')) tags.push(['Baby change','good']);
+  if (t.changing_places === 'yes') tags.push(['Changing Places (hoist & bench)','good']);
+  if (t.radar_key === 'yes' || t.centralkey === 'radar' || t.centralkey === 'yes') tags.push(['🔑 RADAR key needed','warn']);
+  if (t['wheelchair:description']) tags.push(['♿ ' + String(t['wheelchair:description']).slice(0, 70)]);
+  if (t.female === 'yes' && t.male !== 'yes') tags.push(['Women only']);
+  if (t.male === 'yes' && t.female !== 'yes') tags.push(['Men only']);
+  if (t.unisex === 'yes') tags.push(['Unisex']);
+  if (t.access === 'customers') tags.push(['Customers only','warn']);
+  if (t.opening_hours && parseOH(t.opening_hours) === null) tags.push(['Hours: ' + t.opening_hours]);
+  return tags.map(([s, c]) => `<span class="tag ${c||''}">${esc(s)}</span>`).join('');
+}
+
+function title(t){
+  if (t._k === 'venue' || t._k === 'likely')
+    return (t.name || t.brand || PLACE[t._type] || 'Shop') + ' toilets';
+  if (t.name) return t.name;
+  const where = t['addr:street'] || t.operator || t.location;
+  return where ? 'Public toilet · ' + where : 'Public toilet';
+}
+
+const GMAPS = `<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="gpin">
+<path d="M12 1.2c-4.5 0-8.1 3.5-8.1 7.9 0 5.7 6.7 12.3 7.5 13.1.3.3.9.3 1.2 0 .8-.8 7.5-7.4 7.5-13.1 0-4.4-3.6-7.9-8.1-7.9z"/></clipPath></defs>
+<g clip-path="url(#gpin)"><rect width="12" height="9.4" fill="#1E8E3E"/><rect x="12" width="12" height="9.4" fill="#EA4335"/>
+<rect y="9.4" width="12" height="15" fill="#FBBC04"/><rect x="12" y="9.4" width="12" height="15" fill="#4285F4"/>
+<path d="M0 18 L18 0 H24 V3 L3 24 H0z" fill="#fff" opacity=".18"/></g><circle cx="12" cy="9.1" r="3.1" fill="#fff"/></svg>`;
+const AMAPS = `<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#C9EFB8"/><stop offset="1" stop-color="#F3EBD9"/></linearGradient></defs>
+<rect width="24" height="24" rx="5.4" fill="url(#ag)"/><path d="M-1 17.5 L25 7 V10.6 L-1 21z" fill="#fff"/>
+<path d="M14.6 0 h3.2 L13.6 24 h-3.2z" fill="#F6C343"/><circle cx="7.6" cy="8" r="4.3" fill="#147EFB"/>
+<path d="M7.6 4.9 l2.3 5.6 -2.3-1.1 -2.3 1.1z" fill="#fff"/></svg>`;
+
+function links(lat, lon){
+  const ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+  return {
+    google: `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`,
+    apple: `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=w`,
+    best: ios ? `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=w`
+              : `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`
+  };
+}
+
+async function search(lat, lon, placeName){
+  sub.textContent = placeName ? 'Near ' + placeName : 'Near you';
+  STATE.here = {lat, lon};
+  STATE.place = placeName || '';
+  if (!navigator.onLine) return showLast("You're offline.") || askManual("You're offline. Connect to mobile data or Wi-Fi and try again.");
+  loading('Searching for toilets nearby…');
+  let found = [];
+  // 1) Our own server (UK + Ireland copy, fast and reliable)
+  try {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+    const r = await fetch(`/api/nearest?n=30&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`, {signal: ctl.signal});
+    clearTimeout(timer);
+    if (r.ok){
+      const j = await r.json();
+      if (j.units) UNITS = j.units;
+      if (j.coverage) return render(j.results.map(x => ({lat: x.lat, lon: x.lon, t: x.t, d: x.d, rep: x.rep})));
+    }
+  } catch {}
+  // 2) Outside UK/Ireland (or our server is down): ask the public map servers live
+  try {
+    for (const radius of [1500, 5000, 15000]){
+      const els = await overpass(lat, lon, radius);
+      found = els.map(e => {
+        const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon, t = e.tags || {};
+        return {lat: la, lon: lo, t, d: dist(lat, lon, la, lo)};
+      }).filter(x => x.lat != null && !['private','no'].includes(x.t.access) && x.t.disused !== 'yes')
+        .sort((a, b) => a.d - b.d);
+      if (found.length) break;
+    }
+  } catch {
+    return showLast('No signal right now.') || askManual("The toilet map isn't answering right now. Try again in a minute.");
+  }
+  render(found);
+}
+
+// ---- last results, kept on the phone for when there's no signal ----
+function saveLast(){
+  try { localStorage.setItem('loo-last', JSON.stringify({found: STATE.found, here: STATE.here, units: UNITS,
+    place: STATE.place, ts: Date.now()})); } catch {}
+}
+function showLast(why){
+  let L; try { L = JSON.parse(localStorage.getItem('loo-last') || 'null'); } catch {}
+  if (!L || !L.found || !L.found.length) return false;
+  const here = STATE.here;
+  if (here && dist(here.lat, here.lon, L.here.lat, L.here.lon) > 3000) return false;   // too far from last time
+  const at = new Date(L.ts), today = at.toDateString() === new Date().toDateString();
+  const when = at.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + (today ? '' : ' on ' + at.toLocaleDateString());
+  UNITS = L.units || UNITS;
+  STATE.here = here || L.here;
+  if (here) L.found.forEach(x => x.d = dist(here.lat, here.lon, x.lat, x.lon));
+  L.found.sort((a, b) => a.d - b.d);
+  sub.textContent = 'Saved results' + (L.place ? ' near ' + L.place : '');
+  render(L.found, `📵 ${why} Showing the toilets saved at ${when}.`, true);
+  return true;
+}
+
+// ---- recent places + saved toilets ----
+const getLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+function rememberPlace(label, lat, lon){
+  const r = getLS('loo-recent', []).filter(p => p.label !== label);
+  r.unshift({label, lat, lon});
+  localStorage.setItem('loo-recent', JSON.stringify(r.slice(0, 5)));
+}
+const tkey = x => x.lat.toFixed(5) + ',' + x.lon.toFixed(5);
+function isSaved(x){ return getLS('loo-saved', []).some(s => s.k === tkey(x)); }
+function toggleSave(){
+  const x = current(); let s = getLS('loo-saved', []);
+  if (isSaved(x)) s = s.filter(v => v.k !== tkey(x));
+  else s.unshift({k: tkey(x), title: title(x.t), lat: x.lat, lon: x.lon});
+  localStorage.setItem('loo-saved', JSON.stringify(s.slice(0, 20)));
+  draw();
+}
+function shortcutsHTML(){
+  const recent = getLS('loo-recent', []), saved = getLS('loo-saved', []);
+  let h = '';
+  if (recent.length) h += `<h2 style="margin-top:18px">Recent places</h2><div class="chips wrapc">` +
+    recent.map((p, i) => `<button class="chip" onclick="useRecent(${i})">🕘 ${esc(p.label)}</button>`).join('') + `</div>`;
+  if (saved.length) h += `<h2 style="margin-top:8px">Saved toilets</h2>` + saved.map(s =>
+    `<div class="item"><span class="num">★</span><div class="l"><div class="n">${esc(s.title)}</div>
+     ${STATE.here ? `<div class="m">${fmt(dist(STATE.here.lat, STATE.here.lon, s.lat, s.lon))} away</div>` : ''}</div>
+     <a href="${links(s.lat, s.lon).best}" target="_blank" rel="noopener">Go</a></div>`).join('');
+  return h;
+}
+function useRecent(i){ const p = getLS('loo-recent', [])[i]; if (p) search(p.lat, p.lon, p.label); }
+
+// ================= opening hours =================
+const DAY = ['Mo','Tu','We','Th','Fr','Sa','Su'], DAYNAME = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+// Returns 'always', a week array of [startMin, endMin] lists (Mon=0), or null when too complex to trust.
+function parseOH(s){
+  if (!s) return null;
+  s = s.trim();
+  if (/^24\/7$/.test(s)) return 'always';
+  const week = Array.from({length: 7}, () => []);
+  let any = false;
+  for (let rule of s.split(';')){
+    rule = rule.trim(); if (!rule) continue;
+    if (/^(PH|SH)\b/.test(rule)) continue;                       // holiday rules: ignore
+    if (/sunrise|sunset|dawn|dusk|week|\[|"|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{4}/.test(rule)) return null;
+    const m = rule.match(/^((?:Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?(?:\s*,\s*(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)?(?:\s*,\s*PH)?\s*(.*)$/);
+    if (!m) return null;
+    let days = [];
+    if (m[1]) for (const part of m[1].split(',')){
+      const [a, b] = part.split('-').map(x => DAY.indexOf(x.trim()));
+      if (b === undefined) days.push(a); else for (let d = a; ; d = (d + 1) % 7){ days.push(d); if (d === b) break; }
+    } else days = [0,1,2,3,4,5,6];
+    const rest = m[2].trim();
+    let iv = [];
+    if (/^(off|closed)$/i.test(rest)) iv = [];
+    else if (rest === '24/7' || rest === '') iv = [[0, 1440]];
+    else {
+      for (const t of rest.split(',')){
+        const tm = t.trim().match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/);
+        if (!tm) return null;
+        iv.push([+tm[1]*60 + +tm[2], +tm[3]*60 + +tm[4]]);
+      }
+    }
+    for (const d of days) week[d] = iv;
+    any = true;
+  }
+  return any ? week : null;
+}
+const hm = m => { m = m % 1440; const h = Math.floor(m/60), mm = m % 60; return h + ':' + String(mm).padStart(2,'0'); };
+// {state:'open'|'soon'|'closed'|'unknown', label}
+function openState(t, now = new Date()){
+  const oh = t.opening_hours, w = parseOH(oh);
+  if (w === 'always') return {state:'open', label:'Open 24 hours'};
+  if (!w) return {state:'unknown', label: oh ? 'Hours: ' + oh : ''};
+  const d = (now.getDay() + 6) % 7, mins = now.getHours()*60 + now.getMinutes();
+  const today = [], prev = w[(d + 6) % 7];
+  for (const [a, b] of w[d]) today.push(b <= a ? [a, 1440 + b] : [a, b]);
+  for (const [a, b] of prev) if (b <= a) today.push([-1, b]);         // overnight from yesterday
+  for (const [a, b] of today) if (mins >= a && mins < b){
+    const left = b - mins;
+    if (b >= 1440 && w[(d+1)%7].some(([s]) => s === 0)) return {state:'open', label:'Open now'};
+    return left <= 30 ? {state:'soon', label:'Closes soon · ' + hm(b)} : {state:'open', label:'Open · closes ' + hm(b)};
+  }
+  for (let k = 0; k < 7; k++){
+    const day = (d + k) % 7;
+    const starts = w[day].map(([a]) => a).filter(a => k > 0 || a > mins).sort((x, y) => x - y);
+    if (starts.length) return {state:'closed', label:'Closed · opens ' + hm(starts[0]) + (k === 0 ? '' : k === 1 ? ' tomorrow' : ' ' + DAYNAME[day])};
+  }
+  return {state:'closed', label:'Closed'};
+}
+
+// ================= filters =================
+const FILTERS = [
+  ['access', '♿ Accessible', t => (t.wheelchair || t['toilets:wheelchair']) === 'yes'],
+  ['free',   'Free',         t => (t.fee || t['toilets:fee']) === 'no'],
+  ['baby',   'Baby change',  t => [t.changing_table, t.diaper, t['toilets:changing_table']].some(v => v && v !== 'no')],
+  ['changing','Changing Places', t => t.changing_places === 'yes'],
+  ['open',   'Open now',     t => openState(t).state !== 'closed'],
+  ['public', 'Public only',  t => !t._k || t._k === 'public'],
+];
+let active = new Set(JSON.parse(localStorage.getItem('loo-filters') || '[]'));
+function toggleFilter(k){
+  active.has(k) ? active.delete(k) : active.add(k);
+  localStorage.setItem('loo-filters', JSON.stringify([...active]));
+  STATE.sel = 0; draw();
+}
+
+// ================= direction + map =================
+function bearing(a, b, c, d){
+  const r = x => x * Math.PI / 180;
+  const y = Math.sin(r(d - b)) * Math.cos(r(c));
+  const x = Math.cos(r(a))*Math.sin(r(c)) - Math.sin(r(a))*Math.cos(r(c))*Math.cos(r(d - b));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+const COMPASS = ['north','north-east','east','south-east','south','south-west','west','north-west'];
+const ARROWS = ['↑','↗','→','↘','↓','↙','←','↖'];
+function heading(x){
+  const i = Math.round(bearing(STATE.here.lat, STATE.here.lon, x.lat, x.lon) / 45) % 8;
+  return {word: COMPASS[i], arrow: ARROWS[i]};
+}
+
+function px(lat, lon, z){
+  const s = 256 * 2 ** z, r = lat * Math.PI / 180;
+  return [(lon + 180) / 360 * s, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * s];
+}
+function mapHTML(list){
+  const W = Math.min(420, document.querySelector('.wrap').clientWidth - 42), H = 210, pad = 28;
+  const pts = [STATE.here, ...list.slice(0, 6)];
+  let z = 17, P;
+  for (; z > 8; z--){
+    P = pts.map(p => px(p.lat, p.lon, z));
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+    if (Math.max(...xs) - Math.min(...xs) < W - 2*pad && Math.max(...ys) - Math.min(...ys) < H - 2*pad) break;
+  }
+  P = pts.map(p => px(p.lat, p.lon, z));
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+  const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+  const ox = cx - W/2, oy = cy - H/2, n = 2 ** z;
+  let tiles = '';
+  for (let tx = Math.floor(ox/256); tx <= Math.floor((ox+W)/256); tx++)
+    for (let ty = Math.floor(oy/256); ty <= Math.floor((oy+H)/256); ty++){
+      if (ty < 0 || ty >= n) continue;
+      const wx = ((tx % n) + n) % n;
+      tiles += `<img src="https://tile.openstreetmap.org/${z}/${wx}/${ty}.png"
+        style="left:${tx*256-ox}px;top:${ty*256-oy}px" alt="" referrerpolicy="strict-origin-when-cross-origin" loading="lazy">`;
+    }
+  const pins = list.slice(0, 6).map((x, i) => {
+    const [mx, my] = P[i + 1];
+    return `<button class="pin ${i === STATE.sel ? 'on' : ''} ${openState(x.t).state === 'closed' ? 'shut' : ''}"
+      style="left:${mx-ox}px;top:${my-oy}px" onclick="selectToilet(${i})" aria-label="Toilet ${i+1}">${i+1}</button>`;
+  }).join('');
+  const [hx, hy] = P[0];
+  return `<div class="map" style="height:${H}px">${tiles}${pins}
+    <div class="me" style="left:${hx-ox}px;top:${hy-oy}px"></div>
+    <div class="attr">© OpenStreetMap contributors</div></div>`;
+}
+
+// ================= rendering =================
+const STATE = {found: [], here: null, sel: 0, note: '', place: ''};
+function render(found, note = '', fromSaved = false){
+  STATE.found = found; STATE.sel = 0; STATE.note = note;
+  if (!fromSaved && found.length) saveLast();
+  draw();
+}
+function current(){ const l = visible(); return l[Math.min(STATE.sel, l.length - 1)]; }
+
+// ---- visitor reports ----
+const REP_WORD = {closed: 'closed', missing: 'gone / not there', private: 'not open to the public'};
+function hiddenByReports(x){
+  const r = x.rep || {};
+  return r.missing && r.missing[0] >= 2 && !(r.ok && r.ok[1] > r.missing[1]);
+}
+function repNote(x){
+  const r = x.rep; if (!r) return '';
+  const okTs = r.ok ? r.ok[1] : 0;
+  const bad = Object.entries(r).filter(([k, v]) => k !== 'ok' && v[1] > okTs).sort((a, b) => b[1][1] - a[1][1])[0];
+  if (!bad) return '';
+  const [kind, [count, ts]] = bad, days = Math.floor((Date.now() / 1000 - ts) / 86400);
+  const ago = days < 1 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
+  return `⚠ Reported ${REP_WORD[kind]} ${ago}${count > 1 ? ' (' + count + ' people)' : ''}`;
+}
+async function report(kind){
+  const x = current(), k = 'loo-rep-' + tkey(x) + '-' + new Date().toDateString();
+  if (localStorage.getItem(k)) return toast("You've already reported this one today. Thanks!");
+  try {
+    const r = await fetch('/api/report', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({lat: x.lat, lon: x.lon, kind})});
+    if (!r.ok) throw 0;
+    x.rep = (await r.json()).rep; localStorage.setItem(k, 1);
+    toast(kind === 'ok' ? 'Thanks for confirming!' : 'Thanks, others will see a warning.');
+    draw();
+  } catch { toast("Couldn't send that right now."); }
+}
+function toast(msg){
+  let t = document.getElementById('toast');
+  if (!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function visible(){
+  const fs = FILTERS.filter(([k]) => active.has(k));
+  const list = STATE.found.filter(x => !hiddenByReports(x) && fs.every(([, , f]) => f(x.t)));
+  // keep distance order, but send closed toilets to the bottom
+  // closed by its opening hours -> bottom; reported by a visitor -> counts as 500 m further away
+  const shut = x => openState(x.t).state === 'closed';
+  const eff = x => x.d + (repNote(x) ? 500 : 0);
+  return list.slice().sort((a, b) => (shut(a) - shut(b)) || eff(a) - eff(b));
+}
+function selectToilet(i){ STATE.sel = i; draw(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+
+function chipsHTML(){
+  // only offer "Changing Places" when one is actually nearby (they're rarely mapped)
+  const shown = FILTERS.filter(([k, , f]) => k !== 'changing' || active.has(k) || STATE.found.some(x => f(x.t)));
+  return `<div class="chips">` + shown.map(([k, label]) =>
+    `<button class="chip ${active.has(k) ? 'on' : ''}" onclick="toggleFilter('${k}')">${label}</button>`).join('') + `</div>`;
+}
+
+function draw(){
+  const found = STATE.found;
+  if (!found.length)
+    return show(`<div class="card"><p class="muted">No public toilets are mapped within 15 km. Try a café, supermarket or petrol station.</p>
+      <button class="btn alt" onclick="askManual('Search somewhere else:')">Search another place</button></div>`);
+  const list = visible();
+  let html = (STATE.note ? `<div class="note">${esc(STATE.note)}</div>` : '') + chipsHTML();
+  if (!list.length){
+    html += `<div class="card"><p class="muted">None of the ${found.length} toilets nearby match those filters.</p>
+      <button class="btn alt" onclick="active.clear();localStorage.setItem('loo-filters','[]');draw()">Clear filters</button></div>`;
+    return show(html + footerButtons());
+  }
+  const sel = Math.min(STATE.sel, list.length - 1), n = list[sel], L = links(n.lat, n.lon);
+  const os = openState(n.t), h = heading(n);
+  html += `<div class="card big"><h2>${sel === 0 ? 'Best match' : 'Selected'}</h2>
+    <div class="dist">${fmt(n.d)} <span class="arrow" title="${h.word}">${h.arrow}</span></div>
+    <div class="walk">${walk(n.d)} · head ${h.word}</div>
+    <div class="name">${esc(title(n.t))}</div>
+    ${os.label && os.state !== 'unknown' ? `<div class="badge st-${os.state}">${esc(os.label)}</div>` : ''}
+    <div class="tags">${describe(n.t)}</div>
+    ${repNote(n) ? `<div class="warnline">${esc(repNote(n))}</div>` : ''}
+    <a class="btn" href="${L.best}" target="_blank" rel="noopener">Take me there →</a>
+    <button class="btn alt" onclick="walkMode()">🧭 Walk me there with a live arrow</button>
+    <div class="row">
+      <a class="mapcard" href="${L.google}" target="_blank" rel="noopener">${GMAPS}<span><b>Google Maps</b><small>Walking directions</small></span></a>
+      <a class="mapcard" href="${L.apple}" target="_blank" rel="noopener">${AMAPS}<span><b>Apple Maps</b><small>Walking directions</small></span></a>
+    </div>
+    <div class="actions"><button class="share" onclick="shareToilet()">↗ Share</button>
+      <button class="share" onclick="toggleSave()">${isSaved(n) ? '★ Saved' : '☆ Save'}</button></div>
+    ${mapHTML(list)}
+    <div class="report"><span>Something wrong here?</span>
+      <button onclick="report('closed')">Closed</button><button onclick="report('missing')">Gone</button>
+      <button onclick="report('private')">Not public</button><button onclick="report('ok')">✓ It's fine</button></div></div>`;
+  const others = list.slice(0, 8).map((x, i) => [x, i]).filter(([, i]) => i !== sel);
+  if (others.length){
+    html += `<div class="card"><h2>Other options</h2>` + others.map(([x, i]) => {
+      const o = openState(x.t);
+      const extra = (x.t._k === 'venue' ? ' · in ' + (PLACE[x.t._type] || 'venue').toLowerCase() : x.t._k === 'likely' ? ' · in store (not confirmed)' : '')
+        + ((x.t.fee || x.t['toilets:fee']) === 'no' ? ' · free' : '') + ((x.t.wheelchair || x.t['toilets:wheelchair']) === 'yes' ? ' · ♿' : '');
+      return `<div class="item" onclick="selectToilet(${i})"><span class="num ${o.state === 'closed' ? 'shut' : ''}">${i+1}</span>
+        <div class="l"><div class="n">${esc(title(x.t))}</div>
+        <div class="m">${fmt(x.d)} ${heading(x).arrow} · ${walk(x.d).replace('about ', '')}${esc(extra)}</div>
+        ${o.state !== 'unknown' && o.label ? `<div class="m st-${o.state}">${esc(o.label)}</div>` : ''}
+        ${repNote(x) ? `<div class="m st-closed">${esc(repNote(x))}</div>` : ''}</div>
+        <a href="${links(x.lat, x.lon).best}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Go</a></div>`;
+    }).join('') + `</div>`;
+  }
+  show(html + footerButtons());
+}
+function footerButtons(){
+  return `<div class="row"><button class="btn alt" onclick="locate()">↻ My location</button>
+    <button class="btn alt" onclick="askManual('Type a town, street or postcode:')">⌕ Search an address</button></div>`;
+}
+
+async function shareToilet(){
+  const list = visible(), n = list[Math.min(STATE.sel, list.length - 1)];
+  const url = `https://www.google.com/maps/search/?api=1&query=${n.lat},${n.lon}`;
+  const text = `${title(n.t)} – ${fmt(n.d)} away`;
+  try {
+    if (navigator.share) await navigator.share({title: 'Toilet', text, url});
+    else { await navigator.clipboard.writeText(text + ' ' + url); alert('Link copied'); }
+  } catch {}
+}
+
+// ================= walk me there (live arrow) =================
+const WALK = {watch: null, lock: null, heading: null, pos: null, target: null, onOri: null};
+async function walkMode(){
+  const x = current(); if (!x) return;
+  WALK.target = x; WALK.pos = STATE.here; WALK.heading = null;
+  // iPhone needs permission for the compass, and it must be asked from this tap
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission)
+      await DeviceOrientationEvent.requestPermission();
+  } catch {}
+  WALK.onOri = e => {
+    let h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;   // iPhone
+    else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;          // Android
+    if (h !== null){ WALK.heading = h; paintWalk(); }
+  };
+  addEventListener('deviceorientationabsolute', WALK.onOri);
+  addEventListener('deviceorientation', WALK.onOri);
+  if (navigator.geolocation && window.isSecureContext)
+    WALK.watch = navigator.geolocation.watchPosition(p => {
+      WALK.pos = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy}; paintWalk();
+    }, () => {}, {enableHighAccuracy: true, maximumAge: 2000});
+  try { WALK.lock = await navigator.wakeLock?.request('screen'); } catch {}   // keep the screen on
+  show(`<div class="card walk"><h2>Walking to</h2><div class="name">${esc(title(x.t))}</div>
+    <div class="compass"><div class="needle" id="needle">${NEEDLE}</div></div>
+    <div class="dist" id="wdist"></div><div class="walk" id="wsub"></div>
+    <a class="btn" href="${links(x.lat, x.lon).best}" target="_blank" rel="noopener">Open in maps instead</a>
+    <button class="btn alt" onclick="exitWalk()">✕ Stop</button></div>`);
+  paintWalk();
+}
+const NEEDLE = `<svg viewBox="0 0 100 100"><path d="M50 6 L76 78 L50 64 L24 78 Z" fill="#3b82f6" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
+function paintWalk(){
+  const n = document.getElementById('needle'); if (!n || !WALK.pos) return;
+  const x = WALK.target, d = dist(WALK.pos.lat, WALK.pos.lon, x.lat, x.lon);
+  const b = bearing(WALK.pos.lat, WALK.pos.lon, x.lat, x.lon);
+  const rot = WALK.heading === null ? b : b - WALK.heading;
+  n.style.transform = `rotate(${rot}deg)`;
+  const arrived = d < Math.max(20, Math.min(WALK.pos.acc || 0, 40));
+  document.getElementById('wdist').textContent = arrived ? "You've arrived 🎉" : fmt(d);
+  document.getElementById('wsub').textContent = arrived ? 'Look around, it should be right here.'
+    : walk(d) + (WALK.heading === null ? ' · arrow points with north at the top of the screen' : ' · follow the arrow');
+  if (!WALK.watch && !arrived) document.getElementById('wsub').textContent += ' · live updates need location turned on';
+}
+function exitWalk(){
+  if (WALK.watch !== null) navigator.geolocation.clearWatch(WALK.watch);
+  removeEventListener('deviceorientationabsolute', WALK.onOri);
+  removeEventListener('deviceorientation', WALK.onOri);
+  try { WALK.lock?.release(); } catch {}
+  WALK.watch = WALK.lock = null;
+  if (WALK.pos && WALK.pos.acc){ STATE.here = {lat: WALK.pos.lat, lon: WALK.pos.lon};
+    STATE.found.forEach(t => t.d = dist(STATE.here.lat, STATE.here.lon, t.lat, t.lon)); }
+  draw();
+}
+
+// ================= install as app =================
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(); });
+function showInstall(){
+  const box = document.getElementById('install'); if (!box) return;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone || localStorage.getItem('loo-install-hidden')) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (installEvt) box.innerHTML = `<button class="chip on" onclick="installEvt.prompt();installEvt=null;this.parentNode.innerHTML=''">📲 Add to home screen</button>`;
+  else if (ios) box.innerHTML = `📲 Add this to your home screen: tap <b>Share</b> then <b>Add to Home Screen</b>.
+    <a href="#" onclick="localStorage.setItem('loo-install-hidden',1);this.parentNode.innerHTML='';return false">Hide</a>`;
+}
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
+showInstall();
+
+const qs = new URLSearchParams(location.search);
+if (qs.has('lat') && qs.has('lon')){ STATE.here = {lat: +qs.get('lat'), lon: +qs.get('lon')}; search(STATE.here.lat, STATE.here.lon, qs.get('place') || 'the chosen spot'); }
+else locate();
+</script>
+</body>
+</html>

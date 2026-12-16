@@ -1,0 +1,21 @@
+services:
+  loo-finder:
+    image: python:3.12-alpine
+    container_name: loo-finder
+    restart: unless-stopped
+    command: ["python", "-u", "/app/server.py"]
+    ports:
+      - "8091:8091"
+    volumes:
+      - ./server.py:/app/server.py:ro
+      - ./index.html:/app/index.html:ro
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8091/health"]
+      interval: 60s
+      timeout: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
